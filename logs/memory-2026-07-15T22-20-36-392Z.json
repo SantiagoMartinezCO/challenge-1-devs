@@ -1,0 +1,29 @@
+[
+  {
+    "iteration": 1,
+    "signatureHash": "6be5564050b9",
+    "failingTests": [
+      "tests/api.test.ts > API de punta a punta (Fastify inject + SQLite :memory:) > avanza el estado de forma válida y rechaza una transición inválida",
+      "tests/api.test.ts > API de punta a punta (Fastify inject + SQLite :memory:) > crea y lista una tarea",
+      "tests/api.test.ts > API de punta a punta (Fastify inject + SQLite :memory:) > devuelve 404 al editar una tarea inexistente",
+      "tests/api.test.ts > API de punta a punta (Fastify inject + SQLite :memory:) > devuelve 404 al eliminar una tarea inexistente",
+      "tests/api.test.ts > API de punta a punta (Fastify inject + SQLite :memory:) > devuelve las métricas agregadas",
+      "tests/api.test.ts > API de punta a punta (Fastify inject + SQLite :memory:) > edita los campos editables y los persiste",
+      "tests/api.test.ts > API de punta a punta (Fastify inject + SQLite :memory:) > elimina una tarea enviada con content-type JSON y cuerpo vacío",
+      "tests/api.test.ts > API de punta a punta (Fastify inject + SQLite :memory:) > elimina una tarea y la quita del listado",
+      "tests/api.test.ts > API de punta a punta (Fastify inject + SQLite :memory:) > inicia sesión con credenciales válidas",
+      "tests/api.test.ts > API de punta a punta (Fastify inject + SQLite :memory:) > rechaza un payload de tarea inválido",
+      "tests/api.test.ts > API de punta a punta (Fastify inject + SQLite :memory:) > rechaza una edición con un payload inválido",
+      "tests/auth.test.ts > hasheo de contraseñas > verifica la ida y vuelta de una contraseña correcta",
+      "tests/metrics.test.ts > completionRate > redondea 2 de 3 hechas a 67",
+      "tests/metrics.test.ts > countOverdue > NO cuenta una tarea que vence exactamente hoy (límite)",
+      "tests/metrics.test.ts > countOverdue > combina los casos correctamente",
+      "tests/tasks.test.ts > applyStatusTransition > permite doing -> done",
+      "tests/tasks.test.ts > canTransition > coincide con los avances permitidos",
+      "tests/tasks.test.ts > sortByPriority > ordena high -> medium -> low"
+    ],
+    "diagnosis": "Ahora ejecuto la suite para confirmar que todo queda en verde. Los 68 tests pasan (4 archivos, 4/4 verdes). Encontré 5 bugs en `src/domain`, todos causas raíz reales, no síntomas:\n\n1. **`tasks.ts` — `ALLOWED_TRANSITIONS`**: faltaba `doing -> done`, rompiendo la progresión todo→doing→done.\n2. **`tasks.ts` — `sortByPriority`**: el comparador restaba `a - b` (ascendente) en vez de `b - a`, invirtiendo el orden esperado high→low.\n3. **`metrics.ts` — `countOverdue`**: usaba `<= today` en vez de `< to",
+    "outcome": "verde",
+    "timestamp": "2026-07-15T22:21:50.913Z"
+  }
+]
