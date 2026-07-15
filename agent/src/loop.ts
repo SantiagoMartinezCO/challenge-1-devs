@@ -2,6 +2,7 @@ import { runTests } from './testRunner';
 import { parseFailures } from './signature';
 import { heal } from './healer';
 import { renderMemory } from './memory';
+import { toProjectRelative } from './paths';
 import type { Attempt, FailureSignature, Logbook, LoopConfig, LoopResult, StopReason } from './types';
 
 const GREEN: FailureSignature = 'green';
@@ -74,7 +75,10 @@ export async function runLoop(cfg: LoopConfig, logbook: Logbook): Promise<LoopRe
     const outcome = await heal({ failure: res.combined, memory, iteration }, cfg, {
       onText: (text) => logbook.transcript(text),
       onToolUse: (tool, input) => {
-        const target = typeof input.file_path === 'string' ? ` ${input.file_path}` : '';
+        const target =
+          typeof input.file_path === 'string'
+            ? ' `' + toProjectRelative(cfg.projectDir, input.file_path) + '`'
+            : '';
         logbook.transcript(`\n> 🔧 ${tool}${target}`);
       },
       onBlocked: (b) => {

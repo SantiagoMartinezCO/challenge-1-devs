@@ -1,6 +1,6 @@
-import path from 'node:path';
 import { query } from '@anthropic-ai/claude-agent-sdk';
 import { buildGuardHooks } from './guards';
+import { toProjectRelative } from './paths';
 import type { BlockedCall, HealInput, HealOutcome, LoopConfig } from './types';
 
 /**
@@ -155,7 +155,7 @@ function handleAssistant(
       if (EDIT_TOOLS.has(block.name)) {
         const filePath = toolInput.file_path;
         if (typeof filePath === 'string') {
-          pushUnique(filesEdited, toRelative(cfg.projectDir, filePath));
+          pushUnique(filesEdited, toProjectRelative(cfg.projectDir, filePath));
         }
       }
     }
@@ -175,25 +175,6 @@ function recordDenials(
       blocked.push(call);
     }
   }
-}
-
-// En Windows el binario del SDK reporta rutas estilo MSYS (/c/Users/...); si no
-// se normalizan, path.resolve las ancla a C:\c\Users\... y path.relative devuelve
-// una ruta con muchos '..'. Convertimos /<drive>/... → <DRIVE>:\... primero.
-function normalizeAbs(p: string): string {
-  const m = /^\/([a-zA-Z])\/(.*)$/.exec(p);
-  if (m) return `${m[1].toUpperCase()}:\\${m[2].replace(/\//g, '\\')}`;
-  return p;
-}
-
-// Resolvemos contra projectDir primero: el file_path suele venir absoluto, pero
-// si llega relativo path.relative lo interpretaría contra process.cwd().
-function toRelative(projectDir: string, filePath: string): string {
-  const normalized = normalizeAbs(filePath);
-  const rel = path.relative(projectDir, path.resolve(projectDir, normalized));
-  // Si tras normalizar sigue cayendo fuera de projectDir, mostramos la ruta tal
-  // cual en vez de una cadena de '..' ilegible.
-  return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : normalized;
 }
 
 function pushUnique(list: string[], value: string): void {
