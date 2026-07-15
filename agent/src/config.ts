@@ -13,7 +13,8 @@ export function loadConfig(): { cfg: LoopConfig; hasToken: boolean } {
   const agentRoot = path.resolve(__dirname, '..');
 
   // Carga .env explícita por ruta absoluta: no depende del cwd del proceso.
-  dotenv.config({ path: path.resolve(agentRoot, '.env') });
+  // quiet: silencia el banner promocional de dotenv v17 (ruido en la transcripción).
+  dotenv.config({ path: path.resolve(agentRoot, '.env'), quiet: true });
 
   const token =
     process.env.CLAUDE_CODE_OAUTH_TOKEN || process.env.ANTHROPIC_API_KEY || '';
