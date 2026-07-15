@@ -41,6 +41,26 @@ describe('evaluateTool — Bash denylist', () => {
     expect(d.allow).toBe(false);
   });
 
+  it('deniega escribir en un test via tee', () => {
+    const d = evaluateTool('Bash', { command: 'echo x | tee project/tests/auth.test.ts' }, cfg);
+    expect(d.allow).toBe(false);
+  });
+
+  it('deniega sed -i (edición en sitio)', () => {
+    const d = evaluateTool('Bash', { command: "sed -i 's/a/b/' src/domain/auth.ts" }, cfg);
+    expect(d.allow).toBe(false);
+  });
+
+  it('deniega cp/mv de archivos', () => {
+    expect(evaluateTool('Bash', { command: 'cp a b' }, cfg).allow).toBe(false);
+    expect(evaluateTool('Bash', { command: 'mv a b' }, cfg).allow).toBe(false);
+  });
+
+  it('deniega cualquier referencia a la suite de tests por Bash', () => {
+    expect(evaluateTool('Bash', { command: 'cat project/tests/auth.test.ts' }, cfg).allow).toBe(false);
+    expect(evaluateTool('Bash', { command: 'node -e "fs.writeFileSync(\'x.test.ts\',\'\')"' }, cfg).allow).toBe(false);
+  });
+
   it('permite npm test', () => {
     const d = evaluateTool('Bash', { command: 'npm test' }, cfg);
     expect(d.allow).toBe(true);

@@ -56,6 +56,16 @@ const BASH_DENYLIST: readonly DenyRule[] = [
   { pattern: /\bdd\s+/i, reason: 'dd prohibido: escritura de bloque destructiva' },
   { pattern: /\bnpm\s+(?:i|install|ci)\b/i, reason: 'npm install/ci/i prohibido: no se modifican dependencias' },
   { pattern: /\bnpx\b/i, reason: 'npx prohibido: ejecución de binarios arbitrarios' },
+  // Comandos que escriben archivos por fuera del sandbox de Edit: cierran el
+  // hueco de escribir donde no se debe (p.ej. en la suite) saltándose Edit/Write.
+  { pattern: /\btee\b/i, reason: 'tee prohibido: escritura de archivos fuera del sandbox de edición' },
+  { pattern: /\bsed\b[^|;&\n]*(?:\s-i\b|--in-place)/i, reason: 'sed -i prohibido: edición en sitio fuera del sandbox' },
+  { pattern: /\b(?:cp|mv)\s+/i, reason: 'cp/mv prohibido: mover/copiar archivos fuera del sandbox de edición' },
+  // Regla de integridad: ninguna referencia a la suite de tests por Bash, sin
+  // importar el mecanismo (redirección, interprete, etc.). Los tests se leen con
+  // la herramienta Read, no se tocan.
+  { pattern: /\btests[\\/]/i, reason: 'referencia a la carpeta tests/ por Bash prohibida (regla de integridad)' },
+  { pattern: /\.(?:test|spec)\.[a-z0-9]+\b/i, reason: 'referencia a un archivo .test/.spec por Bash prohibida (regla de integridad)' },
   // Redirección a archivo: escape para escribir saltándose el sandbox de Edit.
   // Se bloquea `>>` (append) y `>` cuando apunta a un destino de archivo (no a
   // duplicación de fd como `>&2`). Un `>` de comparación con espacios (`a > b`)
