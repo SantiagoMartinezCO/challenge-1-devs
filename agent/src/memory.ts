@@ -21,6 +21,19 @@ export class AttemptMemory {
 
   add(attempt: Attempt): void {
     this.attempts.push(attempt);
+    this.persist();
+  }
+
+  /** Corrige retroactivamente el resultado del último intento, una vez conocido. */
+  updateLastOutcome(outcome: Attempt["outcome"]): void {
+    const last = this.attempts[this.attempts.length - 1];
+    if (last) {
+      last.outcome = outcome;
+      this.persist();
+    }
+  }
+
+  private persist(): void {
     fs.writeFileSync(this.memoryPath, JSON.stringify(this.attempts, null, 2), "utf-8");
   }
 
